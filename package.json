@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "app": "nodemon src/server.js"
+    "app": "nodemon src/server.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
   },
   "author": "Yashwanth BU",
   "license": "MIT",
@@ -20,9 +21,16 @@
   "packageManager": "pnpm@12.23.0",
   "type": "module",
   "dependencies": {
-    "express": "^5.3.0"
+    "@prisma/client": "^7.10.1",
+    "axios": "^1.22.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.14",
+    "prisma": "8.0.0-rc.40"
   }
 }

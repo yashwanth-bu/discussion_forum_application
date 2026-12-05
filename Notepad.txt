@@ -1,0 +1,8 @@
+"test": "jest --runInBand" in package.json [only support commonjs]
+--runInBand makes Jest execute tests sequentially, which is useful when tests share a database or other resources.
+
+"test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand" [support both commonjs and modules]
+node runs the Jest CLI using Node.js.
+--experimental-vm-modules enables Node.js experimental VM Modules support, allowing Jest to execute ES Modules (import/export) in test files.
+node_modules/jest/bin/jest.js specifies the path to Jest's command-line executable.
+--runInBand makes Jest execute tests sequentially in a single process rather than running them in parallel. This is useful when tests share a database or other resources.
