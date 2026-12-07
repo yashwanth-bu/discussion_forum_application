@@ -24,3 +24,4 @@ temp/
 *.seed
 
 .eslintcache
+/prisma/dev.db
