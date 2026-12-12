@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import errorHandler from './middlewares/errorHandler.js';
+import userRouter from "./modules/user/user.router.js";
 
 const app = express();
 
@@ -17,6 +18,8 @@ app.get("/api/health", (req, res) => {
     message: "Server is running.",
   });
 });
+
+app.use("/api/users", userRouter);
 
 // Global error handler (must be last)
 app.use(errorHandler);
