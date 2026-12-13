@@ -2,6 +2,15 @@ import {prisma} from "../../config/database.js";
 import AppError from "../../utils/AppError.js";
 import argon2 from "argon2";
 
+import { verifyPassword } from "./auth.utils.js";
+
+import {
+  generateSessionToken,
+  hashSessionToken,
+} from "./auth.utils.js";
+
+const SESSION_DURATION = 7 * 24 * 60 * 60 * 1000;
+
 export const registerUser = async (userData) => {
   const { username, email, password } = userData;
 
@@ -25,4 +34,64 @@ export const registerUser = async (userData) => {
         id: true, username: true, email: true, createdAt: true,
     },
   });
+};
+
+//
+export const loginUser = async (userData) => {
+  const { email, password } = userData;
+
+  // 1. Find user
+  const user = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  if (!user) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  // 2. Verify password
+  const isPasswordValid = await verifyPassword(
+    user.password,
+    password
+  );
+
+  if (!isPasswordValid) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  // 3. Create session
+  const session = await createSession(user.id);
+
+  // 4. Return user and session
+  return {
+    user: {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      createdAt: user.createdAt,
+    },
+    session,
+  };
+};
+
+
+// Create session
+export const createSession = async (userId) => {
+  const token = generateSessionToken();
+  const tokenHash = hashSessionToken(token);
+
+  const expiresAt = new Date(Date.now() + SESSION_DURATION);
+
+  await prisma.session.create({
+    data: {
+      userId,
+      tokenHash,
+      expiresAt,
+    },
+  });
+
+  return {
+    token,
+    expiresAt,
+  };
 };

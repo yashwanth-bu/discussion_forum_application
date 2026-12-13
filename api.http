@@ -1,4 +1,6 @@
 @baseUrl = http://localhost:3000/api
+
+### User CRUD Checker - Check-number-1
 @userId = REPLACE_WITH_USER_ID
 
 ### 1. Create User - User 1
@@ -37,6 +39,7 @@ Content-Type: application/json
 DELETE {{baseUrl}}/users/{{userId}}
 
 
+### User Register Checker - Check-number-2
 ### Register User 1
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
@@ -55,4 +58,32 @@ Content-Type: application/json
   "username": "alice123",
   "email": "alice@example.com",
   "password": "AlicePass123!"
+}
+
+### User Login Checker - Check-number-3
+### Login User 1
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "SecurePass123!"
+}
+
+### Login User 2
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "AlicePass123!"
+}
+
+### Login with incorrect password
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "WrongPassword123!"
 }
