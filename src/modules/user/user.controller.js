@@ -4,23 +4,10 @@ import AppError from "../../utils/AppError.js";
 
 // user services
 import {
-  createUser,
   getUserById,
   updateUser,
   deleteUser,
 } from "./user.service.js";
-
-
-// Create User
-export const createUserController = asyncHandler(async (req, res) => {
-  const user = await createUser(req.body);
-
-  return sendResponse(res, {
-    statusCode: 201,
-    message: "User created successfully",
-    data: user,
-  });
-});
 
 
 // Get User By ID
@@ -69,6 +56,11 @@ export const updateUserController = asyncHandler(async (req, res) => {
 
 // Delete User
 export const deleteUserController = asyncHandler(async (req, res) => {
+
+  if (req.user.id !== req.params.id) {
+    throw new AppError("You can only delete your own account", 403);
+  }
+
   const user = await getUserById(req.params.id);
 
   if (!user) {

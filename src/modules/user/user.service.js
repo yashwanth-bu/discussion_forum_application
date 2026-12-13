@@ -1,16 +1,18 @@
 import { prisma } from "../../config/database.js";
 
-// create user
-export const createUser = async (data) => {
-  return await prisma.user.create({
-    data,
-  });
+const safeUser = {
+  id: true,
+  username: true,
+  email: true,
+  createdAt: true,
+  updatedAt: true,
 };
 
 // get User by ID
 export const getUserById = async (id) => {
   return await prisma.user.findUnique({
     where: { id },
+    select: safeUser,
   });
 };
 
@@ -19,6 +21,7 @@ export const updateUser = async (id, data) => {
   return await prisma.user.update({
     where: { id },
     data,
+    select: safeUser,
   });
 };
 

@@ -1,7 +1,11 @@
 import API from "./_config.js";
 
+// Don't throw on 4xx/5xx, so failure cases can be checked
+const anyStatus = () => true;
+
 describe("User API Tests", () => {
   let userId;
+  let authConfig; // request config carrying the session cookie
 
   const userData = {
     username: `testuser_${Date.now()}`,
@@ -9,9 +13,9 @@ describe("User API Tests", () => {
     password: "TestPassword123",
   };
 
-  // 1. Create User
-  test("should create a new user", async () => {
-    const response = await API.post("/users", userData);
+  // 1. Register User
+  test("should register a new user", async () => {
+    const response = await API.post("/auth/register", userData);
 
     expect(response.status).toBe(201);
     expect(response.data.success).toBe(true);
@@ -19,40 +23,114 @@ describe("User API Tests", () => {
 
     userId = response.data.data.id;
 
-    console.log("Create User Test Passed");
+    console.log("Register User Test Passed");
+  });
+
+  // Log in to get a session for Read and Update
+  test("should log in as the new user", async () => {
+    const response = await API.post("/auth/login", {
+      email: userData.email,
+      password: userData.password,
+    });
+
+    expect(response.status).toBe(200);
+
+    const cookie = response.headers["set-cookie"]
+      ?.find((c) => c.startsWith("session="))
+      ?.split(";")[0];
+    expect(cookie).toBeDefined();
+
+    authConfig = { headers: { Cookie: cookie } };
   });
 
   // 2. Get User By ID
   test("should retrieve user by ID", async () => {
-    const response = await API.get(`/users/${userId}`);
+    const response = await API.get(`/users/${userId}`, authConfig);
 
     expect(response.status).toBe(200);
     expect(response.data.data.id).toBe(userId);
     expect(response.data.data.username).toBe(userData.username);
+    expect(response.data.data).not.toHaveProperty("password");
 
     console.log("Get User Test Passed");
+  });
+
+  test("should not retrieve user without a session", async () => {
+    const response = await API.get(`/users/${userId}`, { validateStatus: anyStatus });
+    expect(response.status).toBe(401);
   });
 
   // 3. Update User
   test("should update user details", async () => {
     const updatedData = {
-      username: "updated_testuser",
+      username: `updated_${Date.now()}`,
     };
 
-    const response = await API.patch(
-      `/users/${userId}`,
-      updatedData
-    );
+    const response = await API.patch(`/users/${userId}`, updatedData, authConfig);
 
     expect(response.status).toBe(200);
     expect(response.data.data.username).toBe(updatedData.username);
+    expect(response.data.data).not.toHaveProperty("password");
 
     console.log("Update User Test Passed");
   });
 
+  test("should not update user without a session", async () => {
+    const response = await API.patch(
+      `/users/${userId}`,
+      { username: `hacker_${Date.now()}` },
+      { validateStatus: anyStatus }
+    );
+    expect(response.status).toBe(401);
+  });
+
+  test("should not allow access to another user's account", async () => {
+    const otherData = {
+      username: `other_${Date.now()}`,
+      email: `other_${Date.now()}@example.com`,
+      password: "TestPassword123",
+    };
+    const other = await API.post("/auth/register", otherData);
+    const otherId = other.data.data.id;
+    const config = { ...authConfig, validateStatus: anyStatus };
+
+    try {
+      const read = await API.get(`/users/${otherId}`, config);
+      expect(read.status).toBe(403);
+
+      const update = await API.patch(
+        `/users/${otherId}`,
+        { username: `stolen_${Date.now()}` },
+        config
+      );
+      expect(update.status).toBe(403);
+
+      const remove = await API.delete(`/users/${otherId}`, config);
+      expect(remove.status).toBe(403);
+    } finally {
+      // Clean up: only the owner can delete the account
+      const login = await API.post("/auth/login", {
+        email: otherData.email,
+        password: otherData.password,
+      });
+      const cookie = login.headers["set-cookie"]
+        ?.find((c) => c.startsWith("session="))
+        ?.split(";")[0];
+      await API.delete(`/users/${otherId}`, {
+        headers: { Cookie: cookie },
+        validateStatus: anyStatus,
+      });
+    }
+  });
+
+  test("should not delete user without a session", async () => {
+    const response = await API.delete(`/users/${userId}`, { validateStatus: anyStatus });
+    expect(response.status).toBe(401);
+  });
+
   // 4. Delete User
   test("should delete user", async () => {
-    const response = await API.delete(`/users/${userId}`);
+    const response = await API.delete(`/users/${userId}`, authConfig);
 
     expect(response.status).toBe(200);
     expect(response.data.success).toBe(true);
