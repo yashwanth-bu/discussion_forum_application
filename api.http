@@ -87,3 +87,69 @@ Content-Type: application/json
   "email": "john@example.com",
   "password": "WrongPassword123!"
 }
+
+
+### User Login-Session-Checker - Check-number-4
+@userIdSession = 56032f68-73b6-40d5-8860-16a705f51b06
+@otherIdSession = 00000000-0000-4000-8000-000000000000
+
+### 4.1 Login first (expect 200)
+# @name loginSession
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "SecurePass123!"
+}
+
+###
+@sessionCookie = {{loginSession.response.headers.set-cookie}}
+
+### 4.2 Get own profile (expect 200)
+GET {{baseUrl}}/users/{{userIdSession}}
+Cookie: {{sessionCookie}}
+
+### 4.3 Invalid ID, logged in (expect 400)
+GET {{baseUrl}}/users/abc123
+Cookie: {{sessionCookie}}
+
+### 4.4 Someone else's ID (expect 403)
+GET {{baseUrl}}/users/{{otherIdSession}}
+Cookie: {{sessionCookie}}
+
+### 4.5 Get profile without login (expect 401)
+# @no-cookie-jar
+GET {{baseUrl}}/users/{{userIdSession}}
+
+### 4.6 Fake session cookie (expect 401)
+# @no-cookie-jar
+GET {{baseUrl}}/users/{{userIdSession}}
+Cookie: session=fake-token
+
+### 4.7 Update own profile (expect 200)
+PATCH {{baseUrl}}/users/{{userIdSession}}
+Content-Type: application/json
+Cookie: {{sessionCookie}}
+
+{
+  "username": "john_updated"
+}
+
+### 4.8 Update without login (expect 401)
+# @no-cookie-jar
+PATCH {{baseUrl}}/users/{{userIdSession}}
+Content-Type: application/json
+
+{
+  "username": "hacker"
+}
+
+### 4.9 Update someone else (expect 403)
+PATCH {{baseUrl}}/users/{{otherIdSession}}
+Content-Type: application/json
+Cookie: {{sessionCookie}}
+
+{
+  "username": "hacker"
+}

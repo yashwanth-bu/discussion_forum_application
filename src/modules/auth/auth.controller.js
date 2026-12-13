@@ -1,5 +1,6 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import sendResponse from "../../utils/sendResponse.js";
+import env from "../../config/env.js"
 
 import {
     registerUser,
@@ -22,9 +23,12 @@ export const registerController = asyncHandler(async (req, res) => {
 export const loginController = asyncHandler(async (req, res) => {
   const { user, session } = await loginUser(req.body);
 
+  // testing process only remove this in production
+  console.log("(remove in production) from src/modules/auth/auth.controller.js: loginController => token: ", session.token)
+
   res.cookie("session", session.token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: env.NODE_ENV === "production",
     sameSite: "lax",
     expires: session.expiresAt,
     path: "/",

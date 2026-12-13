@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import validateZod from "../../middlewares/zod.validation.js";
+import verifySession from "../../middlewares/verifySession.js";
 
 import {
   createUserSchema,
@@ -28,6 +29,7 @@ userRouter.post(
 // Get User By ID
 userRouter.get(
   "/:id",
+  verifySession,
   validateZod(userIdSchema, "params"),
   getUserByIdController
 );
@@ -36,6 +38,7 @@ userRouter.get(
 // Update User
 userRouter.patch(
   "/:id",
+  verifySession,
   validateZod(userIdSchema, "params"),
   validateZod(updateUserSchema),
   updateUserController

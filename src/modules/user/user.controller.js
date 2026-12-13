@@ -25,6 +25,11 @@ export const createUserController = asyncHandler(async (req, res) => {
 
 // Get User By ID
 export const getUserByIdController = asyncHandler(async (req, res) => {
+
+  if (req.user.id !== req.params.id) {
+    throw new AppError("You can only access your own account", 403);
+  }
+
   const user = await getUserById(req.params.id);
 
   if (!user) {
@@ -41,6 +46,11 @@ export const getUserByIdController = asyncHandler(async (req, res) => {
 
 // Update User
 export const updateUserController = asyncHandler(async (req, res) => {
+
+  if (req.user.id !== req.params.id) {
+    throw new AppError("You can only update your own account", 403);
+  }
+
   const user = await getUserById(req.params.id);
 
   if (!user) {
