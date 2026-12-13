@@ -5,6 +5,7 @@ import env from "../../config/env.js"
 import {
     registerUser,
     loginUser,
+    logoutUser
 } from "./auth.service.js";
 
 // Register User
@@ -38,5 +39,24 @@ export const loginController = asyncHandler(async (req, res) => {
     statusCode: 200,
     message: "Login successful",
     data: user,
+  });
+});
+
+
+// Logout User
+export const logoutController = asyncHandler(async (req, res) => {
+  await logoutUser(req.session.id);
+
+  res.clearCookie("session", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
+
+  return sendResponse(res, {
+    statusCode: 200,
+    message: "Logout successful",
+    data: null,
   });
 });

@@ -90,7 +90,7 @@ Content-Type: application/json
 
 
 ### User Login-Session-Checker - Check-number-4
-@userIdSession = 56032f68-73b6-40d5-8860-16a705f51b06
+@userIdSession = REPLACE_WITH_USER_ID
 @otherIdSession = 00000000-0000-4000-8000-000000000000
 
 ### 4.1 Login first (expect 200)
@@ -153,3 +153,41 @@ Cookie: {{sessionCookie}}
 {
   "username": "hacker"
 }
+
+
+### User Logout-Checker - Check-number-5
+@userIdLogout = f7f9a336-c9a9-4fc0-b374-cf0a9b7695e3
+
+### 5.1 Login first (expect 200)
+# @name loginLogout
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "SecurePass123!"
+}
+
+###
+@logoutCookie = {{loginLogout.response.headers.set-cookie}}
+
+### 5.2 Access protected route before logout (expect 200)
+GET {{baseUrl}}/users/{{userIdLogout}}
+Cookie: {{logoutCookie}}
+
+### 5.3 Logout (expect 200)
+POST {{baseUrl}}/auth/logout
+Cookie: {{logoutCookie}}
+
+### 5.4 Reuse old cookie after logout (expect 401)
+PATCH {{baseUrl}}/users/{{userIdLogout}}
+Content-Type: application/json
+Cookie: {{logoutCookie}}
+
+{
+  "username": "john_updated"
+}
+
+### 5.5 Logout without login (expect 401)
+# @no-cookie-jar
+POST {{baseUrl}}/auth/logout

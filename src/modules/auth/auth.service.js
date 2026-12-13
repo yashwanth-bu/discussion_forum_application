@@ -11,6 +11,7 @@ import {
 
 const SESSION_DURATION = 7 * 24 * 60 * 60 * 1000;
 
+// register user service
 export const registerUser = async (userData) => {
   const { username, email, password } = userData;
 
@@ -36,7 +37,7 @@ export const registerUser = async (userData) => {
   });
 };
 
-//
+// login user service
 export const loginUser = async (userData) => {
   const { email, password } = userData;
 
@@ -94,4 +95,13 @@ export const createSession = async (userId) => {
     token,
     expiresAt,
   };
+};
+
+// logout service function
+export const logoutUser = async (sessionId) => {
+  await prisma.session.delete({
+    where: {
+      id: sessionId,
+    },
+  });
 };

@@ -1,4 +1,4 @@
-import API from './config.js';
+import API from './_config.js';
 
 describe("Server Startup Test", () => {
 
