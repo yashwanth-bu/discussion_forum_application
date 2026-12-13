@@ -1,5 +1,6 @@
 
 import { ZodError } from "zod";
+import { Prisma } from "@prisma/client";
 
 import AppError from "../utils/AppError.js";
 import sendResponse from "../utils/sendResponse.js";
@@ -42,7 +43,19 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
-  // 4. Unexpected / unknown errors
+  // 4. Prisma unique constraint error
+  if (
+    err instanceof Prisma.PrismaClientKnownRequestError &&
+    err.code === "P2002"
+  ) {
+    return sendResponse(res, {
+      statusCode: 409,
+      success: false,
+      message: "Username or email already exists",
+    });
+  }
+
+  // 5. Unexpected / unknown errors
   return sendResponse(res, {
     statusCode: 500,
     success: false,

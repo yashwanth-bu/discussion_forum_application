@@ -35,3 +35,24 @@ Content-Type: application/json
 
 ### 5. Delete User 1
 DELETE {{baseUrl}}/users/{{userId}}
+
+
+### Register User 1
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "john123",
+  "email": "john@example.com",
+  "password": "SecurePass123!"
+}
+
+### Register User 2
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "alice123",
+  "email": "alice@example.com",
+  "password": "AlicePass123!"
+}

@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import errorHandler from './middlewares/errorHandler.js';
 import userRouter from "./modules/user/user.router.js";
+import authRouter from "./modules/auth/auth.router.js";
+import notFoundHandler from "./middlewares/notFoundHandler.js";
 
 const app = express();
 
@@ -19,8 +21,11 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+app.use("/api/auth", authRouter);
+
 app.use("/api/users", userRouter);
 
+app.use(notFoundHandler);
 // Global error handler (must be last)
 app.use(errorHandler);
 
