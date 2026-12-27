@@ -9,7 +9,6 @@ import {
   hashSessionToken,
 } from "./auth.utils.js";
 
-const SESSION_DURATION = 7 * 24 * 60 * 60 * 1000;
 
 // register user service
 export const registerUser = async (userData) => {
@@ -39,7 +38,7 @@ export const registerUser = async (userData) => {
 };
 
 // login user service
-export const loginUser = async (userData) => {
+export const loginUser = async (userData, deviceInfo) => {
   const { email, password } = userData;
 
   // 1. Find user
@@ -62,7 +61,7 @@ export const loginUser = async (userData) => {
   }
 
   // 3. Create session
-  const session = await createSession(user.id);
+  const session = await createSession(user.id, deviceInfo);
 
   // 4. Return user and session
   return {
@@ -78,10 +77,11 @@ export const loginUser = async (userData) => {
 
 
 // Create session
-export const createSession = async (userId) => {
+export const createSession = async (userId, deviceInfo) => {
   const token = generateSessionToken();
   const tokenHash = hashSessionToken(token);
 
+  const SESSION_DURATION = 7 * 24 * 60 * 60 * 1000;
   const expiresAt = new Date(Date.now() + SESSION_DURATION);
 
   await prisma.session.create({
@@ -89,6 +89,16 @@ export const createSession = async (userId) => {
       userId,
       tokenHash,
       expiresAt,
+      deviceInfo: {
+        create: {
+          browser: deviceInfo.browser,
+          os: deviceInfo.os,
+          deviceType: deviceInfo.deviceType,
+          appName: deviceInfo.appName,
+          userAgent: deviceInfo.userAgent,
+          ip: deviceInfo.ip,
+        },
+      }
     },
   });
 

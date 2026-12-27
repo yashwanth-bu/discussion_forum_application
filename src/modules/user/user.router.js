@@ -16,6 +16,13 @@ import {
   updateUserProfileController
 } from "./user.controller.js";
 
+import { 
+  getSessionByUser, 
+  revokeSessionController, 
+  revokeOtherSessionsController,
+  revokeAllSessionsController
+} from "../auth/auth.session.js";
+
 const userRouter = Router();
 
 
@@ -50,6 +57,31 @@ userRouter.patch(
   verifySession,
   validateZod(userProfile),
   updateUserProfileController
+);
+
+userRouter.get(
+  "/me/sessions",
+  verifySession,
+  getSessionByUser
+);
+
+// must come before /:sessionId
+userRouter.delete(
+  "/me/sessions/others",
+  verifySession,
+  revokeOtherSessionsController
+);
+
+userRouter.delete(
+  "/me/sessions/:sessionId",
+  verifySession,
+  revokeSessionController
+);
+
+userRouter.delete(
+  "/me/sessions",
+  verifySession,
+  revokeAllSessionsController
 );
 
 export default userRouter;

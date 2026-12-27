@@ -1,9 +1,8 @@
-### User Profile Checking API endpoint tests
+### User Profile and Session API endpoint tests
 
 @baseUrl = http://localhost:3000/api
 
-### Register a test user (expect 201)
-
+### 1. Register a test user (201, or 409 if already registered)
 # @name registerProfile
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
@@ -14,13 +13,15 @@ Content-Type: application/json
   "password": "SecurePass123!"
 }
 
-### 
+###
 @profileUserId = {{registerProfile.response.body.$.data.id}}
 
-### Login as that user (expect 200)
+### 2. Login from laptop (200)
 # @name loginProfile
+# @no-cookie-jar
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36
 
 {
   "email": "profile_test@example.com",
@@ -30,60 +31,89 @@ Content-Type: application/json
 ###
 @profileCookie = {{loginProfile.response.headers.set-cookie}}
 
-### Get the User details with empty profile (expect 200)
-GET {{baseUrl}}/users/{{profileUserId}}
-Cookie: {{profileCookie}}
-
-
-### Update profile without login or cookie session (expect 401) 
+### 3. Get user details with empty profile (200)
 # @no-cookie-jar
-PATCH {{baseUrl}}/users/me/profile
-Content-Type: application/json
-
-{
-  "displayName": "Profile Tester",
-  "bio": "Testing profile updates",
-  "githubUrl": "https://github.com/profile-test",
-  "country": "India"
-}
-
-### Update profile with invalid data (expect 400)
-PATCH {{baseUrl}}/users/me/profile
-Cookie: {{profileCookie}}
-Content-Type: application/json
-
-{
-  "displayName": "A",
-  "bio": "Testing profile updates",
-  "githubUrl": "invalid-url",
-  "country": "India"
-}
-
-### Update profile with valid data (expect 200)
-PATCH {{baseUrl}}/users/me/profile
-Cookie: {{profileCookie}}
-Content-Type: application/json
-
-{
-  "displayName": "Profile Tester",
-  "bio": "Testing profile updates",
-  "githubUrl": "https://github.com/profile-test",
-  "country": "India"
-}
-
-### Update profile with partial data (expect 200)
-PATCH {{baseUrl}}/users/me/profile
-Cookie: {{profileCookie}}
-Content-Type: application/json
-
-{
-  "displayName": "Updated Tester"
-}
-
-### Verify updated profile (expect 200)
 GET {{baseUrl}}/users/{{profileUserId}}
 Cookie: {{profileCookie}}
 
-### Logout (expect 200)
-POST {{baseUrl}}/auth/logout
+### 4. Login from phone (200)
+# @name loginPhone
+# @no-cookie-jar
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1
+
+{
+  "email": "profile_test@example.com",
+  "password": "SecurePass123!"
+}
+
+###
+@phoneCookie = {{loginPhone.response.headers.set-cookie}}
+
+### 5. List sessions, newest first (200)
+# @name listSessions
+# @no-cookie-jar
+GET {{baseUrl}}/users/me/sessions
 Cookie: {{profileCookie}}
+
+###
+@phoneSessionId = {{listSessions.response.body.$.data[0].id}}
+
+### 6. List sessions without cookie (401)
+# @no-cookie-jar
+GET {{baseUrl}}/users/me/sessions
+
+### 7. Revoke the phone session (200)
+# @no-cookie-jar
+DELETE {{baseUrl}}/users/me/sessions/{{phoneSessionId}}
+Cookie: {{profileCookie}}
+
+### 8. Phone can no longer access (401)
+# @no-cookie-jar
+GET {{baseUrl}}/users/me/sessions
+Cookie: {{phoneCookie}}
+
+### 9. Revoke a session that doesn't exist (404)
+# @no-cookie-jar
+DELETE {{baseUrl}}/users/me/sessions/00000000-0000-0000-0000-000000000000
+Cookie: {{profileCookie}}
+
+### 10. Revoke all other sessions (200)
+# @no-cookie-jar
+DELETE {{baseUrl}}/users/me/sessions/others
+Cookie: {{profileCookie}}
+
+### 11. Current session still works (200)
+# @no-cookie-jar
+GET {{baseUrl}}/users/me/sessions
+Cookie: {{profileCookie}}
+
+### 12. Revoke all sessions (200)
+# @no-cookie-jar
+DELETE {{baseUrl}}/users/me/sessions
+Cookie: {{profileCookie}}
+
+### 13. Current session no longer works (401)
+# @no-cookie-jar
+GET {{baseUrl}}/users/me/sessions
+Cookie: {{profileCookie}}
+
+### 14. Login again (200)
+# @name loginAgain
+# @no-cookie-jar
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "profile_test@example.com",
+  "password": "SecurePass123!"
+}
+
+###
+@newCookie = {{loginAgain.response.headers.set-cookie}}
+
+### 15. Logout (200)
+# @no-cookie-jar
+POST {{baseUrl}}/auth/logout
+Cookie: {{newCookie}}

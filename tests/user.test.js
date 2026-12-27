@@ -13,6 +13,13 @@ describe("User API Tests", () => {
     password: "TestPassword123",
   };
 
+  const profileData = {
+    displayName: "Profile-User-Name",
+    bio: "Profile-User-Bio",
+    githubUrl: "https://github.com/profile-user",
+    country: "India"
+  }
+
   // 1. Register User
   test("should register a new user", async () => {
     const response = await API.post("/auth/register", userData);
@@ -41,6 +48,7 @@ describe("User API Tests", () => {
     expect(cookie).toBeDefined();
 
     authConfig = { headers: { Cookie: cookie } };
+    console.log("Login Test Passed");
   });
 
   // 2. Get User By ID
@@ -121,6 +129,57 @@ describe("User API Tests", () => {
         validateStatus: anyStatus,
       });
     }
+  });
+
+  // Update User Profile
+  test("should update user profile", async () => {
+    const response = await API.patch(
+      "/users/me/profile",
+      profileData,
+      authConfig
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.data.success).toBe(true);
+
+    expect(response.data.data.displayName).toBe(profileData.displayName);
+    expect(response.data.data.bio).toBe(profileData.bio);
+    expect(response.data.data.githubUrl).toBe(profileData.githubUrl);
+    expect(response.data.data.country).toBe(profileData.country);
+
+    // Sensitive/unnecessary fields should not be returned
+    expect(response.data.data).not.toHaveProperty("userId");
+
+    console.log("Update Profile Test Passed");
+  });
+
+  test("should not update profile without a session", async () => {
+    const response = await API.patch(
+      "/users/me/profile",
+      profileData,
+      { validateStatus: anyStatus }
+    );
+
+    expect(response.status).toBe(401);
+
+    console.log("Unauthenticated Profile Update Test Passed");
+  });
+
+  test("should reject invalid profile data", async () => {
+    const response = await API.patch(
+      "/users/me/profile",
+      {
+        githubUrl: "not-a-valid-url",
+      },
+      {
+        ...authConfig,
+        validateStatus: anyStatus,
+      }
+    );
+
+    expect(response.status).toBe(400);
+
+    console.log("Invalid Profile Data Test Passed");
   });
 
   test("should not delete user without a session", async () => {

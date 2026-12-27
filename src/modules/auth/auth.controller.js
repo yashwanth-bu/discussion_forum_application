@@ -1,6 +1,7 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import sendResponse from "../../utils/sendResponse.js";
 import env from "../../config/env.js"
+import getDeviceInfo from "../../utils/getDeviceInfo.js";
 
 import {
     registerUser,
@@ -22,7 +23,8 @@ export const registerController = asyncHandler(async (req, res) => {
 
 // Login User
 export const loginController = asyncHandler(async (req, res) => {
-  const { user, session } = await loginUser(req.body);
+  const deviceInfo = getDeviceInfo(req)
+  const { user, session } = await loginUser(req.body, deviceInfo);
 
   // testing process only remove this in production
   console.log("(remove in production) from src/modules/auth/auth.controller.js: loginController => token: ", session.token)

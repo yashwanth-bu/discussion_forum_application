@@ -1,26 +1,19 @@
-
-import { ZodError } from "zod";
-import { Prisma } from "@prisma/client";
-
 import AppError from "../utils/AppError.js";
 import sendResponse from "../utils/sendResponse.js";
+import handlePrismaError from "../utils/prismaErrors.js";
+import handleZodError from "../utils/zodErrors.js";
 
 // Global error handler
 const errorHandler = (err, req, res, next) => {
   console.error(err);
 
-  // 1. Zod validation error
-  if (err instanceof ZodError) {
-    const errors = err.issues.map((issue) => ({
-      field: issue.path.join("."),
-      message: issue.message,
-    }));
+    // 1. Zod validation error
+  const zodError = handleZodError(err);
 
+  if (zodError) {
     return sendResponse(res, {
-      statusCode: 400,
+      ...zodError,
       success: false,
-      message: "Validation failed",
-      errors,
     });
   }
 
@@ -43,15 +36,13 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
-  // 4. Prisma unique constraint error
-  if (
-    err instanceof Prisma.PrismaClientKnownRequestError &&
-    err.code === "P2002"
-  ) {
+  // 4. Prisma errors
+  const prismaError = handlePrismaError(err);
+
+  if (prismaError) {
     return sendResponse(res, {
-      statusCode: 409,
+      ...prismaError,
       success: false,
-      message: "Username or email already exists",
     });
   }
 

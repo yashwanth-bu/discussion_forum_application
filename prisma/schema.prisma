@@ -45,6 +45,22 @@ model Session {
   expiresAt DateTime
   createdAt DateTime @default(now())
 
+  deviceInfo DeviceInfo?
+
   @@index([userId])
   @@index([expiresAt])
+}
+
+model DeviceInfo {
+  id         String  @id @default(uuid())
+
+  sessionId  String  @unique
+  session    Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  browser    String?
+  os         String?
+  deviceType String?
+  appName    String?
+  userAgent  String?
+  ip         String?
 }
