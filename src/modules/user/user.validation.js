@@ -19,3 +19,22 @@ export const updateUserSchema = z.object({
 export const userIdSchema = z.object({
   id: z.string().uuid("Invalid user ID"),
 });
+
+export const userProfile = z.object({
+  displayName: z.string().trim()
+  .min(2, "Display name must be at least 2 characters")
+  .max(50, "Display name cannot exceed 50 characters")
+  .optional(),
+
+  bio: z.string().trim()
+  .max(300, "Bio cannot exceed 300 characters")
+  .optional(),
+
+  githubUrl: z.string().trim().url("Invalid GitHub URL")
+  .regex(/^https:\/\/(www\.)?github\.com\/.+$/i, "Must be a valid GitHub profile URL")
+  .optional(),
+
+  country: z.string().trim()
+  .max(100, "Country name cannot exceed 100 characters")
+  .optional(),
+});

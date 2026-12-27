@@ -30,9 +30,10 @@ export const registerUser = async (userData) => {
   return await prisma.user.create({
     data: {
         username, email, password: hashedPassword,
+        profile: { create: {} }
     },
     select: {
-        id: true, username: true, email: true, createdAt: true,
+        id: true, username: true, email: true, createdAt: true, profile: true
     },
   });
 };

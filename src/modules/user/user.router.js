@@ -6,12 +6,14 @@ import verifySession from "../../middlewares/verifySession.js";
 import {
   updateUserSchema,
   userIdSchema,
+  userProfile
 } from "./user.validation.js";
 
 import {
   getUserByIdController,
   updateUserController,
   deleteUserController,
+  updateUserProfileController
 } from "./user.controller.js";
 
 const userRouter = Router();
@@ -41,6 +43,13 @@ userRouter.delete(
   verifySession,
   validateZod(userIdSchema, "params"),
   deleteUserController
+);
+
+userRouter.patch(
+  "/me/profile",
+  verifySession,
+  validateZod(userProfile),
+  updateUserProfileController
 );
 
 export default userRouter;

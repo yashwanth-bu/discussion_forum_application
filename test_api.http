@@ -1,0 +1,89 @@
+### User Profile Checking API endpoint tests
+
+@baseUrl = http://localhost:3000/api
+
+### Register a test user (expect 201)
+
+# @name registerProfile
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "profile_test",
+  "email": "profile_test@example.com",
+  "password": "SecurePass123!"
+}
+
+### 
+@profileUserId = {{registerProfile.response.body.$.data.id}}
+
+### Login as that user (expect 200)
+# @name loginProfile
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "profile_test@example.com",
+  "password": "SecurePass123!"
+}
+
+###
+@profileCookie = {{loginProfile.response.headers.set-cookie}}
+
+### Get the User details with empty profile (expect 200)
+GET {{baseUrl}}/users/{{profileUserId}}
+Cookie: {{profileCookie}}
+
+
+### Update profile without login or cookie session (expect 401) 
+# @no-cookie-jar
+PATCH {{baseUrl}}/users/me/profile
+Content-Type: application/json
+
+{
+  "displayName": "Profile Tester",
+  "bio": "Testing profile updates",
+  "githubUrl": "https://github.com/profile-test",
+  "country": "India"
+}
+
+### Update profile with invalid data (expect 400)
+PATCH {{baseUrl}}/users/me/profile
+Cookie: {{profileCookie}}
+Content-Type: application/json
+
+{
+  "displayName": "A",
+  "bio": "Testing profile updates",
+  "githubUrl": "invalid-url",
+  "country": "India"
+}
+
+### Update profile with valid data (expect 200)
+PATCH {{baseUrl}}/users/me/profile
+Cookie: {{profileCookie}}
+Content-Type: application/json
+
+{
+  "displayName": "Profile Tester",
+  "bio": "Testing profile updates",
+  "githubUrl": "https://github.com/profile-test",
+  "country": "India"
+}
+
+### Update profile with partial data (expect 200)
+PATCH {{baseUrl}}/users/me/profile
+Cookie: {{profileCookie}}
+Content-Type: application/json
+
+{
+  "displayName": "Updated Tester"
+}
+
+### Verify updated profile (expect 200)
+GET {{baseUrl}}/users/{{profileUserId}}
+Cookie: {{profileCookie}}
+
+### Logout (expect 200)
+POST {{baseUrl}}/auth/logout
+Cookie: {{profileCookie}}

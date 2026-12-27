@@ -4,6 +4,7 @@ const safeUser = {
   id: true,
   username: true,
   email: true,
+  profile: true,
   createdAt: true,
   updatedAt: true,
 };
@@ -29,5 +30,23 @@ export const updateUser = async (id, data) => {
 export const deleteUser = async (id) => {
   return await prisma.user.delete({
     where: { id },
+  });
+};
+
+const safeProfile = {
+  id: true,
+  displayName: true,
+  bio: true,
+  githubUrl: true,
+  country: true,
+  updatedAt: true
+}
+
+// update user profile
+export const updateUserProfile = async (userId, profileData) => {
+  return await prisma.profile.update({
+    where: { userId, },
+    data: { ...profileData, },
+    select: safeProfile,
   });
 };

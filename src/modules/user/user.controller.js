@@ -7,6 +7,7 @@ import {
   getUserById,
   updateUser,
   deleteUser,
+  updateUserProfile
 } from "./user.service.js";
 
 
@@ -73,5 +74,17 @@ export const deleteUserController = asyncHandler(async (req, res) => {
     statusCode: 200,
     message: "User deleted successfully",
     data: null,
+  });
+});
+
+
+export const updateUserProfileController = asyncHandler(async (req, res) => {
+
+  const profile = await updateUserProfile(req.user.id, req.body);
+
+  return sendResponse(res, {
+    statusCode: 200,
+    message: "User profile updated successfully",
+    data: profile,
   });
 });

@@ -191,3 +191,63 @@ Cookie: {{logoutCookie}}
 ### 5.5 Logout without login (expect 401)
 # @no-cookie-jar
 POST {{baseUrl}}/auth/logout
+
+
+### User Delete-Checker - Check-number-6
+
+### 6.1 Register a throwaway user (expect 201)
+# @name registerDelete
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "delete_me",
+  "email": "delete_me@example.com",
+  "password": "SecurePass123!"
+}
+
+###
+@userIdDelete = {{registerDelete.response.body.$.data.id}}
+
+### 6.2 Login as that user (expect 200)
+# @name loginDelete
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "delete_me@example.com",
+  "password": "SecurePass123!"
+}
+
+###
+@deleteCookie = {{loginDelete.response.headers.set-cookie}}
+
+### 6.3 Delete without login (expect 401)
+# @no-cookie-jar
+DELETE {{baseUrl}}/users/{{userIdDelete}}
+
+### 6.4 Delete another user's account (expect 403)
+DELETE {{baseUrl}}/users/00000000-0000-4000-8000-000000000000
+Cookie: {{deleteCookie}}
+
+### 6.5 Delete with an invalid ID (expect 400)
+DELETE {{baseUrl}}/users/not-a-uuid
+Cookie: {{deleteCookie}}
+
+### 6.6 Delete own account (expect 200)
+DELETE {{baseUrl}}/users/{{userIdDelete}}
+Cookie: {{deleteCookie}}
+
+### 6.7 Reuse old cookie after delete (expect 401, sessions are cascaded)
+GET {{baseUrl}}/users/{{userIdDelete}}
+Cookie: {{deleteCookie}}
+
+### 6.8 Login with the deleted account (expect 401)
+# @no-cookie-jar
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "delete_me@example.com",
+  "password": "SecurePass123!"
+}
