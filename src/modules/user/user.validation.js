@@ -16,8 +16,13 @@ export const updateUserSchema = z.object({
 );
 
 // User ID
-export const userIdSchema = z.object({
+export const idSchema = z.object({
   id: z.string().uuid("Invalid user ID"),
+});
+
+// Session ID
+export const sessionIdSchema = z.object({
+  sessionId: z.string().uuid("Invalid session ID"),
 });
 
 export const userProfile = z.object({

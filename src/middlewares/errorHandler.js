@@ -46,7 +46,25 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
-  // 5. Unexpected / unknown errors
+  // 5. CORS errors
+  if (err.message === "Origin not allowed by CORS") {
+    return sendResponse(res, {
+      statusCode: 403,
+      success: false,
+      message: "Origin not allowed",
+    });
+  }
+
+    // 6. CSRF errors
+  if (err.code === "EBADCSRFTOKEN") {
+    return sendResponse(res, {
+      statusCode: 403,
+      success: false,
+      message: "Invalid or missing CSRF token",
+    });
+  }
+
+  // 7. Unexpected / unknown errors
   return sendResponse(res, {
     statusCode: 500,
     success: false,

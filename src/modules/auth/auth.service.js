@@ -84,20 +84,22 @@ export const createSession = async (userId, deviceInfo) => {
   const SESSION_DURATION = 7 * 24 * 60 * 60 * 1000;
   const expiresAt = new Date(Date.now() + SESSION_DURATION);
 
+  const safeDeviceInfo = {
+    browser: deviceInfo.browser,
+    os: deviceInfo.os,
+    deviceType: deviceInfo.deviceType,
+    appName: deviceInfo.appName,
+    userAgent: deviceInfo.userAgent,
+    ip: deviceInfo.ip,
+  }
+
   await prisma.session.create({
     data: {
       userId,
       tokenHash,
       expiresAt,
       deviceInfo: {
-        create: {
-          browser: deviceInfo.browser,
-          os: deviceInfo.os,
-          deviceType: deviceInfo.deviceType,
-          appName: deviceInfo.appName,
-          userAgent: deviceInfo.userAgent,
-          ip: deviceInfo.ip,
-        },
+        create: safeDeviceInfo
       }
     },
   });

@@ -39,6 +39,8 @@ export const updateUserController = asyncHandler(async (req, res) => {
     throw new AppError("You can only update your own account", 403);
   }
 
+  const userId = req.user.id;
+
   const user = await getUserById(req.params.id);
 
   if (!user) {
@@ -79,7 +81,6 @@ export const deleteUserController = asyncHandler(async (req, res) => {
 
 
 export const updateUserProfileController = asyncHandler(async (req, res) => {
-
   const profile = await updateUserProfile(req.user.id, req.body);
 
   return sendResponse(res, {

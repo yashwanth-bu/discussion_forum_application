@@ -16,7 +16,14 @@ const envSchema = z.object({
         .default('http://localhost:3000/api'),
 
     DATABASE_URL: z.string()
-        .min(1, 'DATABASE_URL is required')
+        .min(1, 'DATABASE_URL is required'),
+
+    CSRF_SECRET: z.string()
+        .min(32, 'CSRF_SECRET must be at least 32 characters'),
+
+    CLIENT_URL: z.string()
+        .min(1, "CLIENT_URL is required"),
+
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

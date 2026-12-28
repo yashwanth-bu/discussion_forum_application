@@ -42,11 +42,15 @@ const safeProfile = {
   updatedAt: true
 }
 
-// update user profile
+// update user profile if exists, create if don't exists: upsert prisma method
 export const updateUserProfile = async (userId, profileData) => {
-  return await prisma.profile.update({
-    where: { userId, },
-    data: { ...profileData, },
+  return await prisma.profile.upsert({
+    where: { userId },
+    update: profileData,
+    create: {
+      userId,
+      ...profileData,
+    },
     select: safeProfile,
   });
 };

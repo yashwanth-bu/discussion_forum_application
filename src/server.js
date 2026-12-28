@@ -1,10 +1,12 @@
 import app from './app.js';
 import env from './config/env.js';
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
+import startSessionCleanup from "./modules/auth/sessionCleanup.js";
 
 const PORT = env.PORT || 5000;
 
 let server;
+let cleanupTask;
 let isShuttingDown = false;
 
 // Start application
@@ -13,6 +15,8 @@ const startServer = async () => {
   try {
     // Connect database first
     await connectDatabase();
+
+    cleanupTask = startSessionCleanup();
 
     // Start HTTP server only after DB connection
     server = app.listen(PORT, () => {
@@ -43,8 +47,11 @@ const shutdown = async (exitCode = 0) => {
   console.log("\nShutting down application...");
 
   try {
+    // Stop scheduling new cleanup runs
+    cleanupTask?.stop();
+
     // Stop accepting new HTTP connections
-    if (server) {
+    if (server?.listening) {
       await new Promise((resolve, reject) => {
         server.close((error) => {
           if (error) reject(error);

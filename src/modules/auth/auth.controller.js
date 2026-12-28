@@ -1,7 +1,8 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import sendResponse from "../../utils/sendResponse.js";
-import env from "../../config/env.js"
 import getDeviceInfo from "../../utils/getDeviceInfo.js";
+import cookieOptions from "../../config/cookieOptions.js";
+import { generateCsrfToken } from "../../middlewares/csrfProtection.js";
 
 import {
     registerUser,
@@ -30,11 +31,8 @@ export const loginController = asyncHandler(async (req, res) => {
   console.log("(remove in production) from src/modules/auth/auth.controller.js: loginController => token: ", session.token)
 
   res.cookie("session", session.token, {
-    httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "lax",
+    ...cookieOptions,
     expires: session.expiresAt,
-    path: "/",
   });
 
   return sendResponse(res, {
@@ -49,16 +47,21 @@ export const loginController = asyncHandler(async (req, res) => {
 export const logoutController = asyncHandler(async (req, res) => {
   await logoutUser(req.session.id);
 
-  res.clearCookie("session", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-  });
+  res.clearCookie("session", cookieOptions);
 
   return sendResponse(res, {
     statusCode: 200,
     message: "Logout successful",
-    data: null,
+  });
+});
+
+// csrf token handler
+export const getCsrfTokenController = asyncHandler(async (req, res) => {
+  const csrfToken = generateCsrfToken(req, res);
+
+  return sendResponse(res, {
+    statusCode: 200,
+    message: "CSRF token generated successfully",
+    data: { csrfToken },
   });
 });

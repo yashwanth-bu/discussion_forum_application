@@ -2,11 +2,13 @@ import { Router } from "express";
 
 import validateZod from "../../middlewares/zod.validation.js";
 import verifySession from "../../middlewares/verifySession.js";
+import { doubleCsrfProtection } from "../../middlewares/csrfProtection.js";
 
 import {
   updateUserSchema,
-  userIdSchema,
-  userProfile
+  idSchema,
+  userProfile,
+  sessionIdSchema
 } from "./user.validation.js";
 
 import {
@@ -30,7 +32,8 @@ const userRouter = Router();
 userRouter.get(
   "/:id",
   verifySession,
-  validateZod(userIdSchema, "params"),
+  doubleCsrfProtection,
+  validateZod(idSchema, "params"),
   getUserByIdController
 );
 
@@ -39,7 +42,8 @@ userRouter.get(
 userRouter.patch(
   "/:id",
   verifySession,
-  validateZod(userIdSchema, "params"),
+  doubleCsrfProtection,
+  validateZod(idSchema, "params"),
   validateZod(updateUserSchema),
   updateUserController
 );
@@ -48,13 +52,15 @@ userRouter.patch(
 userRouter.delete(
   "/:id",
   verifySession,
-  validateZod(userIdSchema, "params"),
+  doubleCsrfProtection,
+  validateZod(idSchema, "params"),
   deleteUserController
 );
 
 userRouter.patch(
   "/me/profile",
   verifySession,
+  doubleCsrfProtection,
   validateZod(userProfile),
   updateUserProfileController
 );
@@ -62,6 +68,7 @@ userRouter.patch(
 userRouter.get(
   "/me/sessions",
   verifySession,
+  doubleCsrfProtection,
   getSessionByUser
 );
 
@@ -69,18 +76,22 @@ userRouter.get(
 userRouter.delete(
   "/me/sessions/others",
   verifySession,
+  doubleCsrfProtection,
   revokeOtherSessionsController
 );
 
 userRouter.delete(
   "/me/sessions/:sessionId",
   verifySession,
+  doubleCsrfProtection,
+  validateZod(sessionIdSchema, "params"),
   revokeSessionController
 );
 
 userRouter.delete(
   "/me/sessions",
   verifySession,
+  doubleCsrfProtection,
   revokeAllSessionsController
 );
 

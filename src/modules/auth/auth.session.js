@@ -1,7 +1,7 @@
 import { prisma } from "../../config/database.js";
 import asyncHandler from "../../utils/asyncHandler.js";
 import sendResponse from "../../utils/sendResponse.js";
-import env from "../../config/env.js";
+import cookieOptions from "../../config/cookieOptions.js";
 
 const safeDeviceInfo = {
   browser: true,
@@ -86,12 +86,7 @@ export const revokeAllSessionsController = asyncHandler(async (req, res) => {
   });
 
   // the current session was deleted too, so remove its cookie
-  res.clearCookie("session", {
-    httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-  });
+  res.clearCookie("session", cookieOptions);
 
   return sendResponse(res, {
     statusCode: 200,
